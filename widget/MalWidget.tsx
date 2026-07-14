@@ -58,7 +58,7 @@ export function MalWidget() {
           aria-label={t.mal.open}
           className="mal-fab fixed bottom-4 right-4 z-40 flex size-14 items-center justify-center rounded-full border bg-card shadow-lg transition-transform hover:scale-105"
         >
-          <MalAvatar state="idle" className="h-9 w-11 text-orange-500" />
+          <MalAvatar state="idle" className="h-9 w-11" />
         </button>
       )}
     </>
