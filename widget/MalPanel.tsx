@@ -91,7 +91,7 @@ export function MalPanel({ onClose }: { onClose: () => void }) {
       )}
     >
       <header className="flex items-center gap-3 border-b bg-card px-4 py-3">
-        <MalAvatar state={asleep ? 'asleep' : state} className="size-9 text-primary" />
+        <MalAvatar state={asleep ? 'asleep' : state} className="h-9 w-11 text-orange-500" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold leading-tight">{t.mal.title}</p>
           <p className="truncate text-xs text-muted-foreground">{t.mal.subtitle}</p>
@@ -118,7 +118,7 @@ export function MalPanel({ onClose }: { onClose: () => void }) {
         ))}
         {state === 'thinking' && (
           <div className="flex items-center gap-2 pl-1 text-xs text-muted-foreground">
-            <MalAvatar state="thinking" className="size-5" />
+            <MalAvatar state="thinking" className="h-5 w-6 text-orange-500" />
             <span className="animate-pulse">…</span>
           </div>
         )}

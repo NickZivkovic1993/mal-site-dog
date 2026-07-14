@@ -3,25 +3,28 @@ import { useEffect, useState } from 'react'
 export type MalState = 'idle' | 'thinking' | 'speaking' | 'asleep' | 'happy'
 
 /**
- * The robotic Malinois head: thin-stroke geometric line art matching the site's emblem style.
- * Upright pointed ears, long angular muzzle, panel seams, one sensor eye. State drives
- * micro-animations (CSS below); everything stops under prefers-reduced-motion.
+ * Mal, full body: a cute robotic Malinois in thin-stroke line art. Side profile facing right —
+ * big head, stubby legs, segmented antenna tail. Color comes from currentColor (use an orange
+ * text class at the call site); soft fills are the same color at low opacity so he reads warm.
+ *
+ * The dog animates robotically: servo-stepped tail wag, head bob, ear twitch, an idle breathe.
+ * State switches the routine (thinking tilt, speaking nod, asleep droop + Zzz, happy bounce).
+ * Everything stops under prefers-reduced-motion (see globals.css).
  */
 export function MalAvatar({ state = 'idle', className }: { state?: MalState; className?: string }) {
-  // Occasional blink in idle: toggle a class every few seconds rather than a looping keyframe,
-  // so the blink is a rare event instead of a metronome.
+  // Rare, irregular blink — a scheduled event, not a metronome keyframe.
   const [blink, setBlink] = useState(false)
   useEffect(() => {
-    if (state !== 'idle') return
+    if (state === 'asleep') return
     let alive = true
     let timer: ReturnType<typeof setTimeout>
     function schedule() {
       timer = setTimeout(() => {
         if (!alive) return
         setBlink(true)
-        setTimeout(() => alive && setBlink(false), 160)
+        setTimeout(() => alive && setBlink(false), 150)
         schedule()
-      }, 2800 + Math.random() * 3200)
+      }, 2600 + Math.random() * 3400)
     }
     schedule()
     return () => {
@@ -30,71 +33,89 @@ export function MalAvatar({ state = 'idle', className }: { state?: MalState; cla
     }
   }, [state])
 
+  const eyesClosed = blink || state === 'asleep'
+
   return (
     <svg
-      viewBox="0 0 48 48"
+      viewBox="0 0 64 52"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden
       data-state={state}
       className={`mal-avatar ${className ?? ''}`}
     >
-      {/* Ears — tall triangles, slightly asymmetric tilt; droop when asleep */}
-      <g className="mal-ear mal-ear-left">
-        <path d="M14 20 L11 5 L21 15" />
-        <path d="M14.5 16.5 L13 9.5" strokeWidth="1" opacity="0.55" />
-      </g>
-      <g className="mal-ear mal-ear-right">
-        <path d="M34 20 L37 5 L27 15" />
-        <path d="M33.5 16.5 L35 9.5" strokeWidth="1" opacity="0.55" />
-      </g>
-
-      <g className="mal-head">
-        {/* Skull + long muzzle, angular */}
-        <path d="M13 19 L13 30 L19 40 L24 43 L29 40 L35 30 L35 19 L28 15 L20 15 Z" />
-        {/* Panel seams */}
-        <path d="M13 27 L20 29 L28 29 L35 27" strokeWidth="1" opacity="0.55" />
-        <path d="M20 29 L22 38" strokeWidth="1" opacity="0.4" />
-        <path d="M28 29 L26 38" strokeWidth="1" opacity="0.4" />
-        {/* Nose block */}
-        <path d="M21.5 39 L24 41.5 L26.5 39 L24 37.5 Z" fill="currentColor" stroke="none" opacity="0.9" />
-        {/* Sensor eyes — a lens ring with a dot; lids close on blink/asleep */}
-        <g className="mal-eye mal-eye-left">
-          <circle cx="18.5" cy="23" r="2.6" strokeWidth="1.2" />
-          <circle
-            className="mal-pupil"
-            cx="18.5"
-            cy="23"
-            r="1"
-            fill="currentColor"
-            stroke="none"
-            opacity={blink || state === 'asleep' ? 0 : 1}
-          />
-          {(blink || state === 'asleep') && <path d="M16 23 L21 23" strokeWidth="1.4" />}
+      <g className="mal-dog">
+        {/* Tail — segmented antenna, wags from the base */}
+        <g className="mal-tail">
+          <path d="M12 24 L7 17 L8 10" />
+          <circle cx="8" cy="9" r="1.6" fill="currentColor" stroke="none" />
         </g>
-        <g className="mal-eye mal-eye-right">
-          <circle cx="29.5" cy="23" r="2.6" strokeWidth="1.2" />
-          <circle
-            className="mal-pupil"
-            cx="29.5"
-            cy="23"
-            r="1"
+
+        {/* Body — rounded block with panel seams and a heart-light */}
+        <g className="mal-body">
+          <rect x="10" y="22" width="26" height="15" rx="6" fill="currentColor" fillOpacity="0.08" />
+          <path d="M18 22 L18 37" strokeWidth="1" opacity="0.4" />
+          <path d="M28 22 L28 37" strokeWidth="1" opacity="0.4" />
+          <circle className="mal-heart" cx="23" cy="29.5" r="1.6" fill="currentColor" stroke="none" opacity="0.7" />
+        </g>
+
+        {/* Legs — stubby, with little feet; back pair slightly offset */}
+        <g className="mal-leg mal-leg-back">
+          <path d="M14 36 L14 45 L18 45" />
+          <path d="M20 37 L20 45 L24 45" opacity="0.75" />
+        </g>
+        <g className="mal-leg mal-leg-front">
+          <path d="M30 37 L30 45 L34 45" />
+          <path d="M35 36 L36 45 L40 45" opacity="0.75" />
+        </g>
+
+        {/* Head — oversized for cuteness; upright Malinois ears, short soft muzzle, big lens eye */}
+        <g className="mal-head">
+          {/* ears */}
+          <g className="mal-ear mal-ear-back">
+            <path d="M39 12 L40 3 L46 10" fill="currentColor" fillOpacity="0.08" />
+          </g>
+          <g className="mal-ear mal-ear-front">
+            <path d="M47 11 L50 2 L55 10" fill="currentColor" fillOpacity="0.08" />
+            <path d="M49.5 8 L50.5 4.5" strokeWidth="1" opacity="0.5" />
+          </g>
+          {/* skull + cheek */}
+          <path
+            d="M38 13 Q37 24 40 27 Q44 30 50 29 L58 26 Q61 24 61 20 L61 17 Q58 11 52 10 Q44 9 38 13 Z"
             fill="currentColor"
-            stroke="none"
-            opacity={blink || state === 'asleep' ? 0 : 1}
+            fillOpacity="0.08"
           />
-          {(blink || state === 'asleep') && <path d="M27 23 L32 23" strokeWidth="1.4" />}
+          {/* muzzle + nose + mouth */}
+          <path d="M58 19 L63 20.5 Q64 22 62.5 23.5 L58 25" strokeWidth="1.6" />
+          <circle cx="62.2" cy="21.8" r="1.4" fill="currentColor" stroke="none" />
+          <path className="mal-mouth" d="M56 26 Q54.5 27.5 52.5 27" strokeWidth="1.4" opacity="0.8" />
+          {/* panel seam */}
+          <path d="M40 15 Q46 13.5 53 14.5" strokeWidth="1" opacity="0.4" />
+          {/* big lens eye */}
+          <g className="mal-eye">
+            <circle cx="49" cy="20" r="4" strokeWidth="1.6" />
+            {eyesClosed ? (
+              <path d="M46 20.5 Q49 22 52 20.5" strokeWidth="1.6" />
+            ) : (
+              <>
+                <circle cx="49.6" cy="20" r="1.8" fill="currentColor" stroke="none" />
+                <circle cx="48.4" cy="18.6" r="0.7" fill="currentColor" stroke="none" opacity="0.5" />
+              </>
+            )}
+          </g>
+          {/* blush chip — the cute is intentional */}
+          <path d="M42 23.5 L45 23.5" strokeWidth="1.4" opacity="0.35" />
         </g>
       </g>
 
       {/* Zzz when asleep */}
       {state === 'asleep' && (
-        <g className="mal-zzz" strokeWidth="1.2">
-          <path d="M38 12 h4 l-4 4 h4" />
-          <path d="M42 4 h3 l-3 3 h3" opacity="0.7" />
+        <g className="mal-zzz" strokeWidth="1.4">
+          <path d="M50 8 h4.5 l-4.5 4.5 h4.5" />
+          <path d="M57 2 h3.2 l-3.2 3.2 h3.2" opacity="0.7" />
         </g>
       )}
     </svg>
