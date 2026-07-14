@@ -3,16 +3,16 @@ import { useEffect, useState } from 'react'
 export type MalState = 'idle' | 'thinking' | 'speaking' | 'asleep' | 'happy'
 
 /**
- * Mal — AIBO-style robotic Malinois in product-design line art: rounded shell segments with
- * seams, a dark visor face with an LED eye, visible shoulder/hip joint discs, blocky paws,
- * upright Malinois ears, thin antenna tail.
+ * Mal v3 — a filled, plated robot Malinois (think modern quadruped robots: layered graphite
+ * armor, glowing accents, joint discs), facing left in an alert stance: head high, legs
+ * staggered, tail up. No line art: every part is a shaded surface.
  *
- * Coat color and visor/LED tones come from CSS (`.mal-avatar` in globals.css) — a muted
- * rust/sienna chosen to sit next to the site's indigo primary without clashing. Animations are
- * servo-stepped dog routines keyed off data-state; all off under prefers-reduced-motion.
+ * Graphite plate tones are fixed gradients; the rust accent (stripes, LEDs, glow) rides on
+ * currentColor so it stays theme-aware via `.mal-avatar` in globals.css. Part groups (`mal-head`,
+ * `mal-tail`, `mal-body`, legs) are the animation rig — servo-stepped routines per data-state.
  */
 export function MalAvatar({ state = 'idle', className }: { state?: MalState; className?: string }) {
-  // Rare, irregular blink — the LED eye goes dark for a beat.
+  // Irregular blink: the eye LED goes dark for a beat.
   const [blink, setBlink] = useState(false)
   useEffect(() => {
     if (state === 'asleep') return
@@ -37,89 +37,138 @@ export function MalAvatar({ state = 'idle', className }: { state?: MalState; cla
 
   return (
     <svg
-      viewBox="0 0 64 52"
+      viewBox="0 0 64 56"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
       aria-hidden
       data-state={state}
       className={`mal-avatar ${className ?? ''}`}
     >
-      <g className="mal-dog">
-        {/* Antenna tail, wags from the base */}
+      <defs>
+        {/* Duplicate ids across instances resolve to the first, identical definition — harmless. */}
+        <linearGradient id="malPlate" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4a4e5a" />
+          <stop offset="1" stopColor="#22242b" />
+        </linearGradient>
+        <linearGradient id="malPlateTop" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#666b7a" />
+          <stop offset="1" stopColor="#3a3d47" />
+        </linearGradient>
+        <linearGradient id="malPlateDark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#33363f" />
+          <stop offset="1" stopColor="#17181d" />
+        </linearGradient>
+        <radialGradient id="malGlow">
+          <stop offset="0" stopColor="currentColor" stopOpacity="0.9" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      <g className="mal-dog" stroke="var(--mal-rim, transparent)" strokeWidth="0.6">
+        {/* ---- far legs (behind the body, darker) ---- */}
+        <g className="mal-leg">
+          {/* far front leg steps forward so the stance reads staggered */}
+          <polygon points="24.5,28.5 27.5,29 25,38 22.5,37.5" fill="url(#malPlateDark)" />
+          <polygon points="23,37.5 25.5,38 25,46 22.5,46" fill="url(#malPlateDark)" />
+          <polygon points="21.5,45.5 26,45.5 25.5,48.5 21,48.5" fill="#17181d" />
+        </g>
+        <g className="mal-leg">
+          <polygon points="49,28 52.5,28.5 54,37 51,37.5" fill="url(#malPlateDark)" />
+          <polygon points="51.5,37 54,36.5 57.5,44.5 55,45.5" fill="url(#malPlateDark)" />
+          <polygon points="55,44 59.5,44 59,47.5 54.5,47.5" fill="#17181d" />
+        </g>
+
+        {/* ---- tail: raised, two plated segments, glowing tip ---- */}
         <g className="mal-tail">
-          <path d="M11 26 L5 18 L6 12" strokeWidth="1.5" />
-          <circle cx="6" cy="11" r="1.4" fill="currentColor" stroke="none" />
+          <polygon points="49,20.5 56,13 57.5,14.5 51.5,21.5" fill="url(#malPlate)" />
+          <polygon points="55.5,13.5 60,8 61.3,9.2 57.2,14.8" fill="url(#malPlateDark)" />
+          <circle cx="61" cy="8" r="2.6" fill="url(#malGlow)" />
+          <circle cx="61" cy="8" r="1.1" fill="currentColor" />
         </g>
 
-        {/* Body — two shell segments with a seam, chest light, back panel line */}
+        {/* ---- torso: angled main plate, top facet, belly plate, accent seam ---- */}
         <g className="mal-body">
-          <rect x="9" y="24" width="21" height="14" rx="6" fill="currentColor" fillOpacity="0.07" />
-          <rect x="26" y="22" width="14" height="16" rx="5" fill="currentColor" fillOpacity="0.07" />
-          <path d="M29 23.5 L29 37" strokeWidth="1" opacity="0.35" />
-          <path d="M12 28 L25 27" strokeWidth="1" opacity="0.35" />
-          <circle className="mal-heart" cx="33" cy="28" r="1.5" fill="currentColor" stroke="none" opacity="0.7" />
+          <polygon points="23,23 44,18.5 52,21.5 50,33 29,34" fill="url(#malPlate)" />
+          <polygon points="23,23 44,18.5 46,20.5 25.5,25.5" fill="url(#malPlateTop)" />
+          <polygon points="29,34 50,33 47,37.5 32.5,37.5" fill="url(#malPlateDark)" />
+          {/* rust seam along the flank */}
+          <polygon points="25.5,27.5 49.5,24.5 49.8,25.9 25.8,29" fill="currentColor" opacity="0.75" />
+          {/* chest light */}
+          <circle className="mal-heart" cx="27.5" cy="30.5" r="2.4" fill="url(#malGlow)" />
+          <circle cx="27.5" cy="30.5" r="0.9" fill="currentColor" />
+          {/* hip + shoulder joint discs, rust-ringed like the reference */}
+          <circle cx="47" cy="27" r="3.4" fill="url(#malPlateDark)" />
+          <circle cx="47" cy="27" r="3.4" fill="none" stroke="currentColor" strokeWidth="0.9" opacity="0.85" />
+          <circle cx="47" cy="27" r="1.2" fill="#666b7a" />
+          <circle cx="30" cy="27.5" r="2.6" fill="url(#malPlateDark)" />
+          <circle cx="30" cy="27.5" r="2.6" fill="none" stroke="currentColor" strokeWidth="0.8" opacity="0.7" />
         </g>
 
-        {/* Legs — joint discs, short limbs, blocky paws; far pair dimmed */}
-        <g className="mal-leg mal-leg-back">
-          <path d="M20 37 L21 43" opacity="0.55" />
-          <rect x="19" y="43" width="6" height="4" rx="1.5" opacity="0.55" />
-          <circle cx="15" cy="35" r="2.6" strokeWidth="1.3" />
-          <path d="M15 38 L14 43" />
-          <rect x="11.5" y="43" width="6.5" height="4" rx="1.5" fill="currentColor" fillOpacity="0.07" />
-        </g>
+        {/* ---- near legs (in front, full tone, staggered stance) ---- */}
         <g className="mal-leg mal-leg-front">
-          <path d="M30 37 L31 43" opacity="0.55" />
-          <rect x="29" y="43" width="6" height="4" rx="1.5" opacity="0.55" />
-          <circle cx="35" cy="36" r="2.2" strokeWidth="1.3" />
-          <path d="M35 38 L36 43" />
-          <rect x="33.5" y="43" width="6.5" height="4" rx="1.5" fill="currentColor" fillOpacity="0.07" />
+          <polygon points="28.5,27 33,27.5 31.5,39 27.5,38.5" fill="url(#malPlate)" />
+          <polygon points="29.2,28.5 31.8,28.8 30.8,36 28.6,35.8" fill="currentColor" opacity="0.28" />
+          <circle cx="29.8" cy="39" r="1.7" fill="url(#malPlateDark)" />
+          <polygon points="28.8,39.5 31.3,39.5 33.5,48 30.8,48" fill="url(#malPlate)" />
+          <polygon points="30.5,47.5 35.5,47.5 34.8,50.8 29.8,50.8" fill="url(#malPlateDark)" />
+        </g>
+        <g className="mal-leg mal-leg-back">
+          {/* rear thigh: big plate, bent Z lower leg like the reference */}
+          <polygon points="43.5,25.5 49.5,26.5 48,38 42,36.5" fill="url(#malPlate)" />
+          <polygon points="44.5,27.5 48,28.2 47,34.5 44,33.8" fill="currentColor" opacity="0.22" />
+          <circle cx="45.2" cy="37.5" r="1.8" fill="url(#malPlateDark)" />
+          <polygon points="44.2,38.5 46.8,38 51.5,46.5 49,47.5" fill="url(#malPlate)" />
+          <polygon points="49.5,46 54.5,46 54,49.5 48.8,49.5" fill="url(#malPlateDark)" />
         </g>
 
-        {/* Neck joint */}
-        <path d="M39 25 L42 22" strokeWidth="1.5" opacity="0.6" />
+        {/* ---- neck: segmented column ---- */}
+        <polygon points="21.5,13 26.5,11.5 29.5,24 23.5,25.5" fill="url(#malPlateDark)" />
+        <polygon points="22.6,16.5 27.3,15.2 27.7,17 23,18.3" fill="#4a4e5a" />
+        <polygon points="23.4,20 28.1,18.7 28.5,20.5 23.8,21.8" fill="#4a4e5a" />
 
-        {/* Head — rounded shell, dark visor with LED eye, camera-nose snout, Malinois ears */}
+        {/* ---- head: angular wedge, visor, LED eye, Malinois ears ---- */}
         <g className="mal-head">
-          {/* ears: upright triangular paddles */}
+          {/* far ear */}
           <g className="mal-ear mal-ear-back">
-            <path d="M39.5 8.5 L43 1 L47 8" fill="currentColor" fillOpacity="0.1" />
+            <polygon points="14,8 16.5,0.5 20,7 17,9" fill="url(#malPlateDark)" />
           </g>
+          {/* near ear with rust inner */}
           <g className="mal-ear mal-ear-front">
-            <path d="M47.5 8 L51.5 0.5 L55 8" fill="currentColor" fillOpacity="0.1" />
-            <path d="M50.5 6 L51.3 3" strokeWidth="1" opacity="0.5" />
+            <polygon points="18.5,8 22,0 26,7.5 22,10" fill="url(#malPlate)" />
+            <polygon points="20.5,7 22.2,2.8 24.3,6.8 22.3,8.2" fill="currentColor" opacity="0.5" />
           </g>
-          {/* head shell */}
-          <rect x="37" y="7" width="22" height="17.5" rx="7" fill="currentColor" fillOpacity="0.07" />
-          {/* neck joint disc */}
-          <circle cx="41" cy="19" r="1.9" strokeWidth="1.2" opacity="0.55" />
-          {/* dark visor face */}
-          <rect className="mal-visor" x="44.5" y="9.5" width="12.5" height="12.5" rx="5.2" stroke="none" />
-          <path d="M47 11.5 Q51 10.4 54.5 11.3" strokeWidth="1" opacity="0.3" stroke="white" />
+          {/* skull wedge + long muzzle */}
+          <polygon points="4,15.5 15,6.5 25,9 26.5,16 20,21.5 8,19" fill="url(#malPlate)" />
+          <polygon points="4,15.5 15,6.5 25,9 23,10.5 13.5,8.8 6,16.5" fill="url(#malPlateTop)" />
+          {/* muzzle end cap + nose */}
+          <polygon points="4,15.5 8,19 7,20.5 3.2,17" fill="url(#malPlateDark)" />
+          <circle cx="4.6" cy="16.4" r="1" fill="#17181d" />
+          {/* jaw accent stripe */}
+          <polygon points="8,19 20,21.5 19.6,23 7.6,20.4" fill="currentColor" opacity="0.6" />
+          {/* visor: dark glass strip across the eyes */}
+          <polygon points="8.5,13.2 20,10.2 21.5,14.2 10,17" fill="#101116" />
           {/* LED eye behind the visor */}
-          <circle
-            className="mal-led"
-            cx="52"
-            cy="15"
-            r="1.9"
-            stroke="none"
-            opacity={ledOff ? 0 : 1}
-          />
-          {ledOff && <path d="M50 15.4 L54 15.4" strokeWidth="1.3" opacity="0.5" stroke="white" />}
-          {/* snout block + camera nose */}
-          <rect x="57" y="14.5" width="6" height="7" rx="2.4" fill="currentColor" fillOpacity="0.07" />
-          <circle cx="61.5" cy="18" r="1.2" fill="currentColor" stroke="none" />
+          <circle cx="12.5" cy="14" r="2.6" fill="url(#malGlow)" opacity={ledOff ? 0 : 1} />
+          <circle cx="12.5" cy="14" r="1.1" fill="currentColor" opacity={ledOff ? 0 : 1} />
+          {ledOff && (
+            <polygon points="10.5,14.1 15,13.7 15,14.8 10.5,15.2" fill="currentColor" opacity="0.45" />
+          )}
+          {/* head-neck joint disc */}
+          <circle cx="23" cy="13.5" r="1.8" fill="url(#malPlateDark)" />
+          <circle cx="23" cy="13.5" r="1.8" fill="none" stroke="currentColor" strokeWidth="0.7" opacity="0.6" />
         </g>
       </g>
 
       {/* Zzz when asleep */}
       {state === 'asleep' && (
-        <g className="mal-zzz" strokeWidth="1.4">
-          <path d="M46 6 h4.5 l-4.5 4.5 h4.5" />
-          <path d="M53 1 h3.2 l-3.2 3.2 h3.2" opacity="0.7" />
+        <g
+          className="mal-zzz"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M30 8 h4.5 l-4.5 4.5 h4.5" />
+          <path d="M37 3 h3.2 l-3.2 3.2 h3.2" opacity="0.7" />
         </g>
       )}
     </svg>
