@@ -1,0 +1,106 @@
+{
+  "builtAt": "2026-07-14T06:58:53.844Z",
+  "bio": "# About Nick — facts Mal may state\n\n\n\nNick Zivkovic is a freelance developer based in Europe, working remotely (CET). He builds web\napplications and AI integrations for small businesses and startups: React front-ends, .NET\nbackends, and AI agents.\n\nHe is Microsoft certified (current certifications across Azure development and AI) and currently\nworks as a Microsoft vendor on the Azure platform itself — the backend code that runs the\nplatform, and the AI being integrated into it. The same patterns he helps ship inside the\nplatform (agents, retrieval, copilots) are the ones he brings to client work.\n\nStack: primarily .NET and Azure. He has also shipped production work in Java; front-ends are\nReact; on the AI side he works with both Azure OpenAI and Anthropic's Claude, depending on the\njob.\n\nHow he works: scoped projects are fixed-price; ongoing work is billed at a day rate. Most first\nversions ship in 3–8 weeks. Clients get a clickable staging link every week from week one, own\ntheir code and accounts outright, and deal directly with Nick. He also joins existing teams and\ncodebases for rescues, audits, or extra capacity.\n\nFor anything about availability, pricing specifics, or starting a project, the right move is the\ncontact page — Nick handles the business talk.",
+  "repos": "# The three public GitHub repos — technical detail Mal may state\n\n\n\n## invoice-processing-pipeline — \"LedgerFlow\" (.NET 8)\n\nAn automated accounts-payable pipeline on Azure. Invoices are captured to blob storage, read with\nAzure AI Document Intelligence, and reconciled by a **three-way match** — invoice against purchase\norder against goods receipts — with configurable tolerances (price bands, quantity vs received,\nextraction-confidence threshold) and per-supplier overrides. Clean invoices post to the ERP\nautomatically; everything else lands in a review queue served by a minimal API and a React UI.\nArchitecture: LedgerFlow.Core holds the pure matcher (no I/O, fully unit-tested); every Azure\nboundary (Document Intelligence, Service Bus, EF Core/Azure SQL, ERP client) sits behind an\ninterface; an isolated-worker Azure Functions app runs the pipeline. Also ships Bicep infra, a\ndocker-compose for local SQL Server + Azurite, an analytics endpoint (straight-through rate,\nexception reasons, supplier volumes), and GitHub Actions CI — about 25 tests, green badge.\n\n## atlas-knowledge-agent — \"Atlas\" (Python + ASP.NET Core)\n\nAn internal knowledge agent on Microsoft Foundry. The Python core does permission-aware RAG:\nhybrid vector + keyword retrieval over Azure AI Search, **trimmed by the caller's Entra ID groups\nboth in the index filter and again in-process** — a user can never receive a document they\ncouldn't open. A citation enforcer drops any sentence without a valid [n] citation; if nothing\nsurvives, the agent refuses. One read-only tool (a project registry) answers factual lookups\ninstead of guessing. The signature piece is a **120-question offline evaluation harness that\ngates CI**: answer accuracy, groundedness, citation accuracy, refusal accuracy, and\npermission-leak count (the gate is zero leaks). Also includes a heading-aware document chunker\nwith an `atlas-ingest` CLI (ACLs travel with each chunk), a follow-up query rewriter, and\ncoverage-gap analytics that turn refusal logs into a documentation to-do list. A thin ASP.NET\nCore API reads the user's Entra group claims and forwards to the agent; the front-end is a React\nchat with inline citations. ruff + strict mypy + 40 tests.\n\n## azure-access-baseline — \"Bastion\" (.NET 8 + Bicep)\n\nA scanner and infrastructure baseline for access governance across a multi-subscription Azure\nestate. Seven pure rules (BAS-001…007) evaluate an estate snapshot: credentials in app settings,\nlong-lived or expired service-principal secrets, Owner/Contributor granted directly at\nsubscription scope, compute without managed identities, Key Vault on access policies instead of\nRBAC, storage accounts allowing shared-key access, too many subscription Owners. The CLI walks\nsubscriptions read-only via the Azure Resource Manager SDK and emits JSON, SARIF, or a markdown\n\"one-page access review\"; `analyze` runs the rules offline against a saved snapshot (a sample\nestate ships in the repo), `diff` reports drift between two scans, and expiring suppressions make\naccepted risk explicit (rule, target, reason, approver, expiry). Bicep modules encode the\nremediations: managed identities, workload identity federation for GitHub OIDC deploys, RBAC-mode\nKey Vault, group-based RBAC. 29 tests; a weekly scheduled scan publishes the access review.",
+  "projects": [
+    {
+      "slug": "3ckod-website",
+      "title": "3cKOD — Website for a 3D Printing & Scanning Studio",
+      "client": "3cKOD, Serbia",
+      "year": "2025",
+      "outcome": "Live in production at 3ckod.rs",
+      "stack": [
+        "React",
+        "TypeScript",
+        "Vite",
+        "Tailwind CSS"
+      ],
+      "repo": null,
+      "text": "The problem\n\nA 3D printing studio's work is inherently visual and inherently custom —\nevery job starts with \"can you print this, and what would it cost?\". The\nstudio needed a public home that explains what it does (FDM and resin\nprinting, 3D scanning), shows finished work at the quality it deserves,\nand gets enquiries in with enough detail to actually quote them.\n\nThe approach\n- A fast, visual site — built as a lightweight React + Vite site\n  where the printed work does the talking: sharp photography, quick\n  loads, and interactive touches (including the cursor-following shine\n  this portfolio borrowed back) that make browsing feel tactile without\n  getting in the way.\n- Services explained in plain language — FDM vs. resin vs. scanning,\n  what each is good for, and what affects the price — so customers arrive\n  at the enquiry form already knowing roughly what to ask for.\n- Enquiries that can be quoted — the contact flow nudges customers to\n  attach a model file or photos and describe material, size, and quantity\n  up front, turning vague \"how much?\" messages into requests the studio\n  can answer in one reply.\n\nThe result\n\nThe site is live at 3ckod.rs and serves as the\nstudio's storefront: services, gallery, and enquiries in one place. It's\nalso the rare portfolio entry you can simply click and use."
+    },
+    {
+      "slug": "atlas-knowledge-agent",
+      "title": "\"Atlas\" — an Internal Knowledge Agent on Microsoft Foundry",
+      "client": "Engineering consultancy (~140 people)",
+      "year": "2026",
+      "outcome": "\"How do I…?\" interruptions to senior staff cut roughly in half",
+      "stack": [
+        "Microsoft Foundry",
+        "Python",
+        "Azure AI Search",
+        "ASP.NET Core",
+        "Microsoft Entra ID",
+        "React"
+      ],
+      "repo": "https://github.com/NickZivkovic1993/atlas-knowledge-agent",
+      "text": "The problem\n\nFifteen years of institutional knowledge lived in SharePoint folders, a\nhalf-maintained wiki, and the heads of a few senior engineers. New hires\ntook months to become self-sufficient, and the seniors spent a measurable\npart of every week answering the same questions: which template to use,\nwhat the travel policy says, how a past project solved a problem.\n\nThe approach\n\nI built Atlas, an internal agent created in Microsoft Foundry, and kept\nits job description narrow: answer questions from company knowledge, cite\nthe source, and say \"I don't know\" otherwise.\n- Agent in Foundry — Atlas is defined in Microsoft Foundry's agent\n  service with a deliberately strict system prompt: answers must come from\n  retrieved company content and every answer must carry citations.\n- Retrieval that respects permissions — documents are indexed into\n  Azure AI Search (hybrid vector + keyword) with their Entra ID group\n  ACLs. The ASP.NET Core backend trims every query by the signed-in user's\n  groups, so Atlas can't leak an HR document to someone who couldn't open\n  it in SharePoint.\n- Tools, not guesses — beyond document retrieval, Atlas has one custom\n  tool: a read-only API for the project registry, so questions like \"who\n  ran the Novi Sad plant project?\" get a factual lookup instead of a\n  hallucination.\n- Evaluated before rollout — we collected 120 real questions from\n  staff, wrote expected answers, and used them as an evaluation set for\n  every prompt and retrieval change. Nothing shipped on vibes.\n\nThe front end is a plain React chat surface plus a Teams shortcut —\nnothing novel, which is exactly the point.\n\nThe result\n\nAfter the first quarter, the seniors' \"how do I…?\" interruptions had\ndropped by roughly half, and new-hire onboarding surveys stopped listing\n\"finding information\" as the top frustration. Because every answer carries\ncitations, staff verify instead of trusting blindly — and the answer logs\nnow double as a heatmap of which documentation is missing or stale."
+    },
+    {
+      "slug": "azure-access-baseline",
+      "title": "Access & Auth Cleanup Across an Azure Estate",
+      "client": "Manufacturing group (multi-subscription Azure estate)",
+      "year": "2026",
+      "outcome": "Zero shared credentials left in app configs; access reviews down from days to about an hour",
+      "stack": [
+        "Microsoft Entra ID",
+        "Azure RBAC",
+        "Managed Identities",
+        "Azure Key Vault",
+        "Bicep",
+        ".NET 8"
+      ],
+      "repo": "https://github.com/NickZivkovic1993/azure-access-baseline",
+      "text": "The problem\n\nThe group's Azure estate had grown the way most do: one subscription at a\ntime, each with its own habits. Apps authenticated to databases with\nconnection strings pasted into config files, deployment used a shared\nservice principal whose secret was known to \"a few people\", and several\nlong-gone contractors still held Contributor on production. Nobody could\nanswer the auditor's first question — who can access what? — without a\nweek of spreadsheet archaeology.\n\nThe approach\n\nThe job was less about new technology and more about resolving, for every\nworkload, which of Azure's authentication options it should be using — then\nenforcing that consistently:\n- Inventory first — scripted sweeps over Microsoft Entra ID and Azure\n  RBAC produced a map of every identity (human, service principal, managed\n  identity) and every role assignment across all subscriptions. Printed\n  out, it was ugly — which was the point. Those sweeps hardened into\n  Bastion, a reusable read-only scanner that evaluates the estate\n  against the baseline and reports drift with remediations.\n- Managed identities by default — every app running in Azure moved to\n  a managed identity; .NET services switched to `DefaultAzureCredential`,\n  so the same code authenticates with the developer's own account locally\n  and the managed identity in production. Client secrets were deleted as\n  each workload converted.\n- Federation instead of deploy secrets — GitHub Actions pipelines\n  switched to workload identity federation, so CI/CD authenticates with\n  short-lived tokens and there is no deployment secret left to leak or\n  rotate.\n- RBAC that survives people leaving — role assignments moved from\n  individuals to Entra ID groups at resource-group scope, elevated access\n  went behind just-in-time activation (PIM), and the handful of secrets\n  that genuinely must exist (third-party APIs) landed in Key Vault with\n  rotation and RBAC-scoped access.\n- The baseline as code — Bicep modules encode the whole arrangement,\n  so a new subscription or environment starts compliant instead of\n  starting over.\n\nThe result\n\nBy the end, not a single application held a credential in its\nconfiguration — everything authenticates as itself. The quarterly access\nreview went from days of spreadsheet work to about an hour of reading a\ngenerated report, offboarding became \"remove from groups\" instead of a\nmanhunt, and the next audit's access questions were answered from one page."
+    },
+    {
+      "slug": "invoice-processing-pipeline",
+      "title": "Invoice Processing Pipeline on Azure Document Intelligence",
+      "client": "Regional accounting firm",
+      "year": "2026",
+      "outcome": "~90% of invoices now flow into the ERP with no manual typing",
+      "stack": [
+        ".NET 8",
+        "Azure Functions",
+        "Azure AI Document Intelligence",
+        "Azure Service Bus",
+        "Azure SQL",
+        "React"
+      ],
+      "repo": "https://github.com/NickZivkovic1993/invoice-processing-pipeline",
+      "text": "The problem\n\nThe firm's bookkeeping team was re-typing around 4,000 supplier invoices a\nmonth — PDFs from email, scans, the occasional photo of a paper invoice.\nEvery invoice meant reading, typing, and double-checking against a purchase\norder. Errors slipped through at month-end, and the team's best people spent\ntheir days on data entry instead of client work.\n\nThe approach\n\nI built a straight-through processing pipeline on Azure, boring on purpose:\n- Ingestion — a monitored mailbox and a small upload portal drop every\n  incoming document onto an Azure Service Bus queue, so nothing is ever lost\n  and every step can retry safely.\n- Extraction — an Azure Functions worker (.NET 8, isolated) sends each\n  document to Azure AI Document Intelligence's invoice model, extended with\n  custom fields the firm needs (cost centres, internal PO references).\n- Validation — extracted data is checked against open purchase orders\n  and supplier master data in Azure SQL. Anything that matches within\n  tolerance posts directly to the ERP through its API.\n- Human review, only when needed — low-confidence fields or failed\n  matches land in a React review queue that shows the document and the\n  extracted values side by side. One click approves or corrects; every\n  correction is logged.\n\nEvery invoice keeps a full audit trail — original file, extracted values,\nconfidence scores, who approved what — which made the firm's auditors\nnoticeably happier than the previous shoebox approach.\n\nThe result\n\nWithin two months, roughly 90% of invoices were flowing into the ERP without\nanyone touching them. The review queue takes one person about an hour a day,\nmonth-end close finishes three days earlier, and transposition errors —\npreviously the most common support ticket — have effectively disappeared."
+    },
+    {
+      "slug": "legacy-dotnet-modernisation",
+      "title": "Legacy .NET Framework App to Azure App Service",
+      "client": "Wholesale distributor",
+      "year": "2025",
+      "outcome": "Deploys went from a risky afternoon ritual to a ten-minute pipeline",
+      "stack": [
+        ".NET 8",
+        "ASP.NET Core",
+        "Azure App Service",
+        "Azure SQL",
+        "GitHub Actions",
+        "Bicep"
+      ],
+      "repo": null,
+      "text": "The problem\n\nThe distributor's order-management system — ASP.NET on .NET Framework 4.x —\nhad run for twelve years on a physical server in the office. Deploys meant\ncopying files over RDP on a quiet afternoon and hoping. Backups were a\nscheduled task nobody had tested. The developer who knew the codebase had\nleft; the business depended on an app nobody dared touch.\n\nThe approach\n\nNo big-bang rewrite — the app made money every day and had to keep doing so:\n- Stabilise first — before changing anything: source control cleanup,\n  a working local build, and a smoke-test suite around the critical paths\n  (orders in, invoices out).\n- Port incrementally — the codebase moved to ASP.NET Core (.NET 8)\n  module by module, data access landing on Entity Framework Core. Each\n  ported module shipped behind the same URLs, so users never noticed.\n- Azure, described as code — App Service with staging slots, Azure SQL\n  with automated, point-in-time backups, and the whole environment defined\n  in Bicep so it can be rebuilt from the repository.\n- A pipeline instead of a ritual — GitHub Actions builds, runs the\n  tests, deploys to the staging slot, and swaps to production. Rolling back\n  is swapping back — a one-minute, one-click operation.\n- Eyes on it — Application Insights dashboards and alerts replaced\n  \"wait until someone from sales calls\".\n\nThe result\n\nDeploys went from a nervous afternoon to a ten-minute pipeline run that\nhappens whenever a change is ready. The monthly hosting bill came in about\n40% under the old server's real cost once maintenance was counted, restore\nprocedures are now tested instead of assumed, and the company no longer\ndepends on one machine under the stairs — or on one person's memory."
+    },
+    {
+      "slug": "support-triage-copilot",
+      "title": "Support Triage Copilot for a B2B Helpdesk",
+      "client": "B2B SaaS vendor",
+      "year": "2025",
+      "outcome": "First response time down from ~4 hours to under 30 minutes",
+      "stack": [
+        ".NET 8",
+        "Azure OpenAI",
+        "Azure Service Bus",
+        "SQL Server",
+        "React"
+      ],
+      "repo": null,
+      "text": "The problem\n\nA three-person support team was handling every ticket by hand: reading it,\nfiguring out which product area it belonged to, hunting for a similar past\ncase, then writing a reply from scratch. Urgent tickets waited behind\ntrivial ones, first responses averaged four hours, and the tone of answers\ndepended heavily on who picked the ticket up.\n\nThe approach\n\nThe copilot sits between the helpdesk and the team, and a human stays in\ncharge of every send:\n- Classification and routing — a .NET 8 worker service picks tickets\n  off a Service Bus queue and uses Azure OpenAI to tag product area,\n  severity, and sentiment. Urgent-looking tickets jump the queue and ping\n  the right person immediately.\n- Grounded drafts — for each ticket the copilot retrieves matching\n  product documentation and similar resolved tickets, then drafts a reply\n  with the sources listed under it. Agents edit or discard; the system\n  never sends anything on its own.\n- A feedback loop that matters — every edit an agent makes is stored.\n  Once a week the largest gaps between draft and final answer are reviewed,\n  and the prompts and retrieval get adjusted. The copilot improves because\n  the team's corrections feed it, not because anyone retrains a model.\n- Simple by design — no fine-tuning, no exotic infrastructure: a\n  worker service, a queue, SQL Server, and a React review panel embedded\n  into the helpdesk the team already used.\n\nThe result\n\nFirst response time dropped from around four hours to under thirty minutes,\nbecause drafting an answer became editing an answer. Reply tone stopped\ndepending on who was on shift, the backlog cleared within the first month,\nand the weekly review meeting — reading the copilot's worst misses — turned\nout to be the team's favourite ritual."
+    }
+  ]
+}
