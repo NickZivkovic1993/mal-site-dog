@@ -45,6 +45,9 @@ widget imports the site's i18n/`cn` helpers there; adapt those two imports when 
 
 ## Run it yourself
 
+Step-by-step transplant instructions, the host imports to supply, and troubleshooting are
+in **[`INSTALL.md`](INSTALL.md)**. The outline:
+
 1. **Get two free API keys**: [console.groq.com](https://console.groq.com) and
    [aistudio.google.com](https://aistudio.google.com). No credit card for either.
 2. **Azure Static Web Apps** (free tier): put `api/` in your SWA's managed-functions app, then in
